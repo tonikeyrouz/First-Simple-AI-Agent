@@ -16,3 +16,18 @@ def create_file(filename: str, text: str ="") -> str:
                 return f"created{filename}"
         else:
             return "File not created, user said no."
+
+def delete_file(filename: str) -> str:
+    if os.path.exists(filename):
+        sure = input(f"Are you sure you wanwt to delete '{filename}'?  (yes/no): ")
+        if sure.lower().strip() == "yes":
+            os.remove(filename)
+            return f"'{filename}' has been deleted"
+        else:
+            return 'File was not deleted, user said no.'
+
+    else:
+        return "File does not exist"
+        
+    
+        
