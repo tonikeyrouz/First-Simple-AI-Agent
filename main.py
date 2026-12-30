@@ -3,7 +3,13 @@ import os
 from dotenv import load_dotenv
 from google.genai import types
 import json
-from tools import get_current_time, create_file
+from tools import get_current_time, create_file, delete_file
+from pydantic import BaseModel
+
+class Task(BaseModel):
+    title: str
+    priority: str
+    steps: list[str]
 
 
 load_dotenv()
@@ -42,6 +48,18 @@ while True:
     if prompt.lower().strip() == "exit":
         break 
 
+
+    if prompt.startswith("/task"):
+        result = client.models.generate_content(
+            model = "gemini-3.5-flash-lite",
+            contents = prompt.removeprefix("/task"),
+            config = {"response_mime_type": "application/json", 
+                      "response_schema": Task}
+
+        )
+        print(result.text)
+        continue
+
     history.append({"role": "user", "text": prompt})
 
     contents = [
@@ -50,10 +68,10 @@ while True:
         ]
     
 
-    print("Gemini:", end="", flush=True)
+    print("Gemini: ", end="", flush=True)
     chat = client.chats.create(
         model="gemini-3.5-flash-lite",
-        config= {"tools": [get_current_time, create_file]},
+        config= {"tools": [get_current_time, create_file, delete_file]},
         history=contents[-11:-1]
     )
     result = chat.send_message(prompt)
