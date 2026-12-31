@@ -42,7 +42,7 @@ history = load_history()                    #load our history from the json file
 print("History loaded, chatbot ready!")
 
 if os.path.exists('tasks.json'):
-    with open('tasks.json', 'r', encoding='utf-8') as f:
+    with open('tasks.json', 'r', encoding='utf-8') as f:             #loading our previous tasks from the tasks.json file into a list
         tasks = json.load(f)
 else: 
     tasks = []
@@ -65,7 +65,7 @@ while True:
         )
         print(result.text)
         tasks.append(result.text)
-        with open('tasks.json', 'w', encoding='utf-8') as f:
+        with open('tasks.json', 'w', encoding='utf-8') as f:            #rewriting tasks.json at every /task command
             json.dump(tasks, f, indent=4)
 
         continue
