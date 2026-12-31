@@ -41,6 +41,12 @@ history = load_history()                    #load our history from the json file
 
 print("History loaded, chatbot ready!")
 
+if os.path.exists('tasks.json'):
+    with open('tasks.json', 'r', encoding='utf-8') as f:
+        tasks = json.load(f)
+else: 
+    tasks = []
+
 while True: 
 
     prompt = input("You: ")
@@ -48,7 +54,7 @@ while True:
     if prompt.lower().strip() == "exit":
         break 
 
-
+    
     if prompt.startswith("/task"):
         result = client.models.generate_content(
             model = "gemini-3.5-flash-lite",
@@ -58,6 +64,10 @@ while True:
 
         )
         print(result.text)
+        tasks.append(result.text)
+        with open('tasks.json', 'w', encoding='utf-8') as f:
+            json.dump(tasks, f, indent=4)
+
         continue
 
     history.append({"role": "user", "text": prompt})
